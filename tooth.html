@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การพยากรณ์การอยู่รอดของฟัน</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #4facfe;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-group:hover {
+            border-color: #4facfe;
+            transform: translateY(-2px);
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .lesion-group {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+        
+        .lesion-group.selected {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .slider-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+        }
+        
+        .time-display {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .result {
+            display: none;
+            padding: 30px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 20px;
+            margin-top: 20px;
+            border: 3px solid #fff;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .result-main {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .survival-percent {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .risk-level {
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .risk-low { background: #28a745; }
+        .risk-moderate { background: #ffc107; color: #333; }
+        .risk-high { background: #dc3545; }
+        
+        .recommendations {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .recommendations h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .recommendation-item::before {
+            content: "✓";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .survival-percent {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦷 การพยากรณ์การอยู่รอดของฟัน</h1>
+            <p>โดยใช้โมเดล Weibull Regression</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>ข้อมูลผู้ป่วย</h2>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="ageOver60" name="ageOver60">
+                        <label for="ageOver60">อายุมากกว่า 60 ปี</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>สภาวะรอยโรคปลายรากฟัน</label>
+                    <div class="checkbox-group lesion-group">
+                        <input type="checkbox" id="noLesion" name="lesion" value="none">
+                        <label for="noLesion">ไม่มีรอยโรค</label>
+                    </div>
+                    <div class="checkbox-group lesion-group">
+                        <input type="checkbox" id="lesionUnder5" name="lesion" value="under5">
+                        <label for="lesionUnder5">รอยโรค < 5mm</label>
+                    </div>
+                    <div class="checkbox-group lesion-group">
+                        <input type="checkbox" id="lesionOver5" name="lesion" value="over5">
+                        <label for="lesionOver5">รอยโรค > 5mm</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="hasCrown" name="hasCrown">
+                        <label for="hasCrown">การใส่ครอบฟัน</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>ระยะเวลาพยากรณ์ (เดือน)</label>
+                    <div class="slider-container">
+                        <input type="range" id="timeSlider" class="slider" min="1" max="120" value="36">
+                        <div class="time-display">
+                            <span id="timeDisplay">36</span> เดือน
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="calculate-btn" onclick="calculateSurvival()">
+                🧮 คำนวณการพยากรณ์
+            </button>
+            
+            <div id="result" class="result">
+                <h3>📊 ผลการพยากรณ์</h3>
+                <div class="result-main">
+                    <div>โอกาสที่ฟันจะรอดอยู่</div>
+                    <div class="survival-percent" id="survivalPercent">0%</div>
+                    <div class="risk-level" id="riskLevel">-</div>
+                </div>
+                
+                <div class="recommendations">
+                    <h4>💡 คำแนะนำทางคลินิก</h4>
+                    <div id="recommendationsList"></div>
+                </div>
+                
+                <div class="disclaimer">
+                    <strong>หมายเหตุ:</strong> ผลการพยากรณ์นี้เป็นเพียงข้อมูลเสริมสำหรับการตัดสินใจทางคลินิก ควรใช้ร่วมกับการประเมินทางคลินิกอื่นๆ
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Model parameters
+        const BETA1 = 0.95;   // Age >60 years
+        const BETA2 = -2.88;  // No lesion
+        const BETA3 = -2.05;  // Lesion < 5mm
+        const BETA4 = -1.91;  // Lesion > 5mm
+        const BETA5 = -1.15;  // Crown
+        const CONSTANT = -4.77;
+        const SHAPE_PARAMETER = 1.22;
+        
+        // Update time display
+        document.getElementById('timeSlider').addEventListener('input', function() {
+            document.getElementById('timeDisplay').textContent = this.value;
+        });
+        
+        // Handle lesion checkboxes
+        const lesionCheckboxes = document.querySelectorAll('input[name="lesion"]');
+        lesionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    lesionCheckboxes.forEach(other => {
+                        if (other !== this) {
+                            other.checked = false;
+                            other.parentElement.classList.remove('selected');
+                        }
+                    });
+                    this.parentElement.classList.add('selected');
+                } else {
+                    this.parentElement.classList.remove('selected');
+                }
+            });
+        });
+        
+        function calculateSurvival() {
+            // Get input values
+            const ageOver60 = document.getElementById('ageOver60').checked ? 1 : 0;
+            const noLesion = document.getElementById('noLesion').checked ? 1 : 0;
+            const lesionUnder5 = document.getElementById('lesionUnder5').checked ? 1 : 0;
+            const lesionOver5 = document.getElementById('lesionOver5').checked ? 1 : 0;
+            const hasCrown = document.getElementById('hasCrown').checked ? 1 : 0;
+            const timeMonths = parseFloat(document.getElementById('timeSlider').value);
+            
+            // Calculate Xβ
+            const xBeta = (BETA1 * ageOver60) + (BETA2 * noLesion) + 
+                         (BETA3 * lesionUnder5) + (BETA4 * lesionOver5) + 
+                         (BETA5 * hasCrown);
+            
+            // Calculate Y
+            const exponent = CONSTANT + xBeta;
+            const y = Math.exp(exponent);
+            
+            // Calculate t^p
+            const tPower = Math.pow(timeMonths, SHAPE_PARAMETER);
+            
+            // Calculate Y*t^p
+            const yTimesPower = y * tPower;
+            
+            // Calculate Survival Probability
+            const survivalProbability = Math.exp(-yTimesPower);
+            const survivalPercentage = (survivalProbability * 100).toFixed(2);
+            
+            // Determine risk level
+            let riskLevel, riskClass, riskColor;
+            if (survivalProbability >= 0.8) {
+                riskLevel = "ความเสี่ยงต่ำ";
+                riskClass = "risk-low";
+                riskColor = "#28a745";
+            } else if (survivalProbability >= 0.6) {
+                riskLevel = "ความเสี่ยงปานกลาง";
+                riskClass = "risk-moderate";
+                riskColor = "#ffc107";
+            } else {
+                riskLevel = "ความเสี่ยงสูง";
+                riskClass = "risk-high";
+                riskColor = "#dc3545";
+            }
+            
+            // Generate recommendations
+            const recommendations = generateRecommendations({
+                ageOver60, noLesion, lesionUnder5, lesionOver5, hasCrown
+            }, survivalProbability);
+            
+            // Display results
+            document.getElementById('survivalPercent').textContent = survivalPercentage + '%';
+            document.getElementById('survivalPercent').style.color = riskColor;
+            
+            const riskElement = document.getElementById('riskLevel');
+            riskElement.textContent = riskLevel;
+            riskElement.className = 'risk-level ' + riskClass;
+            
+            // Display recommendations
+            const recommendationsContainer = document.getElementById('recommendationsList');
+            recommendationsContainer.innerHTML = '';
+            recommendations.forEach(recommendation => {
+                const div = document.createElement('div');
+                div.className = 'recommendation-item';
+                div.textContent = recommendation;
+                recommendationsContainer.appendChild(div);
+            });
+            
+            // Show result
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.add('show');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function generateRecommendations(data, probability) {
+            const recommendations = [];
+            
+            if (probability < 0.8) {
+                recommendations.push("ควรติดตามใกล้ชิดทุก 3-6 เดือน");
+            }
+            
+            if (!data.hasCrown && (data.lesionUnder5 || data.lesionOver5 || data.ageOver60)) {
+                recommendations.push("แนะนำการใส่ครอบฟันเพื่อเพิ่มโอกาสการรอดของฟัน");
+            }
+            
+            if (data.lesionOver5 || (!data.noLesion && !data.lesionUnder5 && !data.lesionOver5)) {
+                recommendations.push("ควรรักษาปลายรากฟันก่อนการรักษาอื่น");
+            }
+            
+            if (data.ageOver60) {
+                recommendations.push("ผู้ป่วยสูงอายุต้องการการดูแลพิเศษ");
+            }
+            
+            if (probability >= 0.8) {
+                recommendations.push("ควรรักษาความสะอาดปากและฟันอย่างสม่ำเสมอ");
+            }
+            
+            if (recommendations.length === 0) {
+                recommendations.push("สภาพฟันดี ควรติดตามตามปกติ");
+            }
+            
+            return recommendations;
+        }
+    </script>
+</body>
+</html>
